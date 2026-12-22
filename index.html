@@ -71,7 +71,7 @@ button:hover {
     background: #005bb5;
 }
 
-/* Jumpscare */
+/* JUMPSCARE */
 
 #scare {
     display: none;
@@ -108,16 +108,138 @@ button:hover {
     to { transform: translate(100px,50px) rotate(30deg); }
 }
 
+/* RED HACKER EFFECT */
+
+#scare {
+    background: #050000;
+}
+
+#scare::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 3px,
+        rgba(255,0,0,0.15) 4px
+    );
+    z-index: 15;
+    pointer-events: none;
+}
+
+#scare::after {
+    content: "SYSTEM BREACHED // ACCESS DENIED // WARNING";
+    position: absolute;
+    bottom: 5%;
+    left: 0;
+    width: 100%;
+    color: red;
+    font-family: monospace;
+    font-size: 16px;
+    text-align: center;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px red;
+    animation: blink 0.2s infinite;
+    z-index: 20;
+}
+
 #scare h1 {
     position: absolute;
-    z-index: 20;
+    z-index: 100;
     top: 10%;
     width: 100%;
     text-align: center;
-    font-size: 40px;
+    font-size: 35px;
     color: red;
-    text-shadow: 0 0 20px red;
+    text-shadow:
+        3px 0 red,
+        -3px 0 darkred,
+        0 0 30px red;
+    animation: glitch 0.15s infinite, blink 0.3s infinite;
 }
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.15; }
+}
+
+@keyframes glitch {
+    0% { transform: translate(0); }
+    25% { transform: translate(-5px, 3px); }
+    50% { transform: translate(5px, -3px); }
+    75% { transform: translate(-3px, -2px); }
+    100% { transform: translate(0); }
+}
+
+.redflash {
+    position: absolute;
+    inset: 0;
+    background: red;
+    opacity: 0;
+    z-index: 18;
+    pointer-events: none;
+    animation: redflash 0.5s infinite;
+}
+
+@keyframes redflash {
+    0%, 80%, 100% { opacity: 0; }
+    85% { opacity: 0.3; }
+    90% { opacity: 0.05; }
+}
+
+.error {
+    position: absolute;
+    color: red;
+    font-family: monospace;
+    font-size: 25px;
+    font-weight: bold;
+    text-shadow: 0 0 15px red;
+    animation: glitch 0.2s infinite;
+    z-index: 20;
+}
+
+/* BANYAK FOTO BERGERAK */
+
+.floating {
+    position: absolute;
+    object-fit: cover;
+    animation: chaos 0.8s infinite alternate;
+}
+
+@keyframes chaos {
+    0% {
+        transform: translate(0,0) rotate(0deg) scale(0.8);
+    }
+    50% {
+        transform: translate(120px,-80px) rotate(180deg) scale(1.5);
+    }
+    100% {
+        transform: translate(-100px,150px) rotate(360deg) scale(0.7);
+    }
+}
+
+.spin {
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg) scale(1); }
+    to { transform: rotate(360deg) scale(1.5); }
+}
+
+.shake {
+    animation: shake 0.08s infinite;
+}
+
+@keyframes shake {
+    0% { transform: translate(5px,5px); }
+    25% { transform: translate(-8px,3px); }
+    50% { transform: translate(4px,-7px); }
+    75% { transform: translate(-5px,-3px); }
+    100% { transform: translate(8px,4px); }
+}
+
 </style>
 </head>
 
@@ -136,28 +258,41 @@ button:hover {
 </div>
 
 <div id="scare">
+
     <h1>ACCESS GRANTED</h1>
 
+    <div class="redflash"></div>
+
+    <div class="error" style="top:25%;left:5%">
+        SYSTEM ERROR
+    </div>
+
+    <div class="error" style="top:70%;left:15%">
+        ACCESS BREACHED
+    </div>
+
+    <div class="error" style="top:45%;right:5%">
+        WARNING !!!
+    </div>
+
     <img class="big"
-    src="https://cdn.zass.in/xaWbBIi5Lq.jpg"
-    onerror="this.src='https://placehold.co/600x900/111/ff0000?text=JUMPSCARE'">
-
-    <img class="small" style="top:10%;left:5%"
     src="https://cdn.zass.in/xaWbBIi5Lq.jpg">
 
-    <img class="small" style="top:60%;left:60%"
-    src="https://cdn.zass.in/xaWbBIi5Lq.jpg">
+    <div id="photos"></div>
 
-    <img class="small" style="top:30%;left:40%"
-    src="https://cdn.zass.in/xaWbBIi5Lq.jpg">
-
-    <audio id="sound" loop
-    src="https://cdn.zass.in/XojF5IMP61.mp3">
+    <audio id="sound"
+    src="https://cdn.zass.in/XojF5IMP61.mp3"
+    preload="auto">
     </audio>
+
 </div>
 
 <script>
+
+const PHOTO = "https://cdn.zass.in/xaWbBIi5Lq.jpg";
+
 function check() {
+
     if (!document.getElementById("robot").checked) {
         alert("Silakan centang verifikasi terlebih dahulu!");
         return;
@@ -166,12 +301,42 @@ function check() {
     document.getElementById("verify").style.display = "none";
     document.getElementById("scare").style.display = "block";
 
+    document.body.classList.add("shake");
+
     let audio = document.getElementById("sound");
     audio.volume = 1;
-    audio.play().catch(() => {
-        alert("Klik layar untuk mengaktifkan suara!");
-    });
+    audio.play();
+
+    const photos = document.getElementById("photos");
+
+    for (let i = 0; i < 35; i++) {
+
+        const img = document.createElement("img");
+
+        img.src = PHOTO;
+        img.className = "floating";
+
+        img.style.left = Math.random() * 100 + "%";
+        img.style.top = Math.random() * 100 + "%";
+
+        img.style.width = (80 + Math.random() * 220) + "px";
+        img.style.height = (80 + Math.random() * 220) + "px";
+
+        img.style.animationDuration =
+        (0.3 + Math.random() * 2) + "s";
+
+        img.style.animationDelay =
+        (Math.random() * 2) + "s";
+
+        if (Math.random() > 0.5) {
+            img.classList.add("spin");
+        }
+
+        photos.appendChild(img);
+    }
+
 }
+
 </script>
 
 </body>
